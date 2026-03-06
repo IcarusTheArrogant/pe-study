@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PE Power · Study Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2333;
+  --surface3: #21262d;
+  --border: #30363d;
+  --border2: #3d444d;
+  --text: #e6edf3;
+  --text2: #9198a1;
+  --text3: #6e7681;
+  --pe: #f97316;
+  --pe-dim: rgba(249,115,22,0.12);
+  --pe-glow: rgba(249,115,22,0.25);
+  --psrc: #22d3ee;
+  --psrc-dim: rgba(34,211,238,0.10);
+  --psrc-glow: rgba(34,211,238,0.22);
+  --green: #3fb950;
+  --green-dim: rgba(63,185,80,0.12);
+  --yellow: #d29922;
+  --red: #f85149;
+  --radius: 8px;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ── */
+.app { max-width: 680px; margin: 0 auto; padding: 0 16px 120px; }
+
+/* ── Header ── */
+.header {
+  padding: 24px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.header-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--text3);
+  text-transform: uppercase;
+}
+.header-title {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.header-sub {
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 300;
+}
+
+/* ── Progress bar global ── */
+.global-progress {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.prog-block { display: flex; flex-direction: column; gap: 6px; }
+.prog-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.prog-nums {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+.prog-nums span { font-size: 13px; font-weight: 400; color: var(--text2); }
+.prog-track {
+  height: 4px;
+  background: var(--surface3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.pe-fill { background: var(--pe); }
+.psrc-fill { background: var(--psrc); }
+
+/* ── Week nav ── */
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.week-nav-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text2);
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.week-nav-btn:hover, .week-nav-btn:active { 
+  background: var(--surface2); 
+  border-color: var(--border2);
+  color: var(--text);
+}
+.week-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.week-label {
+  flex: 1;
+  text-align: center;
+}
+.week-label-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.week-label-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-top: 1px;
+}
+.week-label-dates {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* ── Week progress ── */
+.week-progress {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.week-prog-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--surface3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.week-prog-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--pe), var(--psrc));
+  transition: width 0.4s ease;
+}
+.week-prog-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+
+/* ── Section cards ── */
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.section-header {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+}
+.section-header:hover { background: var(--surface2); }
+
+.section-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.badge-pe { background: var(--pe-dim); color: var(--pe); border: 1px solid var(--pe-glow); }
+.badge-psrc { background: var(--psrc-dim); color: var(--psrc); border: 1px solid var(--psrc-glow); }
+
+.section-title {
+  font-size: 14px;
+  font-weight: 500;
+  flex: 1;
+  line-height: 1.3;
+}
+.section-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  flex-shrink: 0;
+}
+.section-chevron {
+  color: var(--text3);
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+.section-card.open .section-chevron { transform: rotate(90deg); }
+.section-card.open .section-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.section-body { display: none; }
+.section-card.open .section-body { display: block; }
+
+/* ── Resource banner ── */
+.resource-banner {
+  padding: 10px 16px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.resource-icon { font-size: 13px; flex-shrink: 0; }
+.resource-label { color: var(--text3); font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.resource-name { color: var(--text2); font-weight: 400; }
+
+/* ── Objectives ── */
+.obj-list { padding: 4px 0; }
+.obj-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.obj-item:last-child { border-bottom: none; }
+.obj-item:hover, .obj-item:active { background: var(--surface2); }
+.obj-item.done { opacity: 0.5; }
+.obj-item.done .obj-text { text-decoration: line-through; color: var(--text3); }
+
+.obj-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border2);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  transition: all 0.2s;
+}
+.obj-item.done .obj-check {
+  background: var(--green);
+  border-color: var(--green);
+}
+.obj-check-inner {
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+}
+.obj-item.done .obj-check-inner { opacity: 1; }
+
+.obj-content { flex: 1; min-width: 0; }
+.obj-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  margin-bottom: 3px;
+}
+.obj-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+.obj-depth {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-top: 6px;
+  display: inline-block;
+}
+.depth-RECOGNIZE { background: rgba(63,185,80,0.12); color: #3fb950; }
+.depth-UNDERSTAND { background: rgba(56,139,253,0.12); color: #58a6ff; }
+.depth-APPLY { background: rgba(249,115,22,0.14); color: var(--pe); }
+
+.obj-resource {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.obj-resource::before { content: '→'; font-family: var(--mono); }
+
+/* ── Next up banner ── */
+.next-up {
+  background: linear-gradient(135deg, rgba(249,115,22,0.08), rgba(34,211,238,0.06));
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--pe);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.next-up-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--pe);
+  margin-bottom: 6px;
+}
+.next-up-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+.next-up-meta { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* ── Week dots ── */
+.week-dots {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.week-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.week-dot.current { background: var(--pe); border-color: var(--pe); transform: scale(1.4); }
+.week-dot.done { background: var(--green); border-color: var(--green); }
+.week-dot.partial { background: var(--yellow); border-color: var(--yellow); }
+
+/* ── Bottom tab bar ── */
+.tab-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(13,17,23,0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border: none;
+  background: none;
+  color: var(--text3);
+  font-family: var(--sans);
+  transition: color 0.15s;
+}
+.tab-btn.active { color: var(--pe); }
+.tab-btn.active.psrc-tab { color: var(--psrc); }
+.tab-icon { font-size: 20px; line-height: 1; }
+.tab-label { font-size: 9px; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ── Views ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── Stats page ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.stat-num {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label { font-size: 11px; color: var(--text2); }
+
+.domain-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.domain-row:last-child { border-bottom: none; }
+.domain-name { font-size: 12px; color: var(--text); flex: 1; }
+.domain-bar { width: 80px; height: 4px; background: var(--surface3); border-radius: 2px; overflow: hidden; }
+.domain-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
+.domain-pct { font-family: var(--mono); font-size: 11px; color: var(--text2); width: 32px; text-align: right; }
+
+/* ── Reset btn ── */
+.reset-area {
+  margin-top: 24px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.reset-btn {
+  background: none;
+  border: 1px solid var(--red);
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:hover { background: rgba(248,81,73,0.1); }
+.reset-label { font-size: 11px; color: var(--text3); margin-top: 8px; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--green);
+  color: #000;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 200;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Util ── */
+.section-sep { height: 1px; background: var(--border); margin: 8px 0; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── WEEK VIEW ── -->
+  <div class="view active" id="view-week">
+
+    <div class="header">
+      <div class="header-eyebrow">PE Power Exam · 12-Week Plan</div>
+      <div class="header-title">Study Tracker</div>
+      <div class="header-sub">3–5 hrs/week · ~40–60 hrs total</div>
+    </div>
+
+    <!-- Global progress -->
+    <div class="global-progress">
+      <div class="prog-block">
+        <div class="prog-label">PE Exam</div>
+        <div class="prog-nums pe-color" id="gp-pe-nums">0 <span>/ 43</span></div>
+        <div class="prog-track"><div class="prog-fill pe-fill" id="gp-pe-bar" style="width:0%"></div></div>
+      </div>
+      <div class="prog-block">
+        <div class="prog-label">PSRC Track</div>
+        <div class="prog-nums psrc-color" id="gp-psrc-nums">0 <span>/ 24</span></div>
+        <div class="prog-track"><div class="prog-fill psrc-fill" id="gp-psrc-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Week dots -->
+    <div class="week-dots" id="week-dots"></div>
+
+    <!-- Week nav -->
+    <div class="week-nav">
+      <button class="week-nav-btn" id="btn-prev" onclick="changeWeek(-1)">‹</button>
+      <div class="week-label">
+        <div class="week-label-num" id="wk-num">Week 1 of 12</div>
+        <div class="week-label-title" id="wk-title"></div>
+        <div class="week-label-dates" id="wk-dates"></div>
+      </div>
+      <button class="week-nav-btn" id="btn-next" onclick="changeWeek(1)">›</button>
+    </div>
+
+    <!-- Week progress -->
+    <div class="week-progress">
+      <div class="week-prog-bar"><div class="week-prog-fill" id="week-prog-fill" style="width:0%"></div></div>
+      <div class="week-prog-label" id="week-prog-label">0 / 0 done</div>
+    </div>
+
+    <!-- Next up -->
+    <div class="next-up" id="next-up-box">
+      <div class="next-up-label">▶ Next Objective</div>
+      <div class="next-up-text" id="next-up-text">—</div>
+      <div class="next-up-meta" id="next-up-meta"></div>
+    </div>
+
+    <!-- Sections -->
+    <div id="sections-container"></div>
+
+  </div>
+
+  <!-- ── STATS VIEW ── -->
+  <div class="view" id="view-stats">
+
+    <div class="header">
+      <div class="header-eyebrow">Overall Progress</div>
+      <div class="header-title">Stats</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="s-total" style="color:var(--green)">0</div>
+        <div class="stat-label">Total objectives done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-pct" style="color:var(--pe)">0%</div>
+        <div class="stat-label">Overall completion</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-weeks" style="color:var(--psrc)">0</div>
+        <div class="stat-label">Weeks fully done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-streak" style="color:var(--yellow)">—</div>
+        <div class="stat-label">Current week</div>
+      </div>
+    </div>
+
+    <div class="section-card" style="margin-bottom:12px">
+      <div class="section-header" style="cursor:default">
+        <span class="section-title" style="font-size:12px;color:var(--text2)">Progress by Domain</span>
+      </div>
+      <div class="section-body" style="display:block">
+        <div id="domain-bars"></div>
+      </div>
+    </div>
+
+    <div class="reset-area">
+      <button class="reset-btn" onclick="confirmReset()">Reset All Progress</button>
+      <div class="reset-label">Clears all checkboxes. Cannot be undone.</div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" id="tab-week" onclick="switchTab('week')">
+    <span class="tab-icon">📅</span>
+    <span class="tab-label">This Week</span>
+  </button>
+  <button class="tab-btn psrc-tab" id="tab-stats" onclick="switchTab('stats')">
+    <span class="tab-icon">📊</span>
+    <span class="tab-label">Progress</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════
+
+const WEEKS = [
+  {
+    week: 1,
+    title: "NEC Foundation + Circuit Basics",
+    focus: "Months 1–2: Safety & Circuit Analysis",
+    hours: "4–5 hrs",
+    sections: [
+      {
+        id: "w1s1", type: "PE", label: "PE",
+        title: "Domain 3 — NEC Article Structure",
+        resource: "NEC 2020 — Article scope statements",
+        objectives: [
+          { id:"o1", num:"3.1", text:"Know what Articles 110, 210/215/230, 240, 250, 300/310, and 430 each cover — one sentence per article. Scan the article title and scope statement only, do not read the articles yet.", depth:"UNDERSTAND", resource:"NEC 2020 — Skim scope of each article" },
+          { id:"o2", num:"3.2", text:"Article 250 Grounding & Bonding — Know the difference between grounding (to earth) and bonding (connecting metal parts). Know what grounding electrode conductors do. Apply your substation knowledge here.", depth:"APPLY", resource:"NEC Art. 250 — focus on 250.4 and 250.24" },
+        ]
+      },
+      {
+        id: "w1s2", type: "PE", label: "PE",
+        title: "Domain 4 — Three-Phase Power Fundamentals",
+        resource: "NCEES PE Reference Handbook",
+        objectives: [
+          { id:"o8", num:"4.1", text:"Know S=√3·VL·IL, wye relationships (VL=√3·Vφ), delta relationships (IL=√3·Iφ). Be able to convert between line and phase quantities for both connections cold.", depth:"APPLY", resource:"NCEES Handbook — Three-Phase section" },
+          { id:"o13", num:"4.6", text:"Phasor diagrams and power factor: Draw lagging/leading loads. PF = cos(θ). Reactive power Q is positive for inductive (lagging) loads.", depth:"APPLY", resource:"NCEES Handbook" },
+        ]
+      },
+    ]
+  },
+  {
+    week: 2,
+    title: "Per-Unit System + NEC Overcurrent",
+    focus: "Months 1–2: Circuit Analysis & Safety",
+    hours: "4–5 hrs",
+    sections: [
+      {
+        id: "w2s1", type: "PE", label: "PE",
+        title: "Domain 4 — Per-Unit System",
+        resource: "NCEES Handbook; Glover & Sarma Ch. 2",
+        objectives: [
+          { id:"o9", num:"4.2", text:"Understand WHY we use per-unit: normalizes transformer ratios across multi-voltage systems. Know 4 base quantities (S, V, I, Z) — only S and V are independent. Know the base change formula: Z_new = Z_old × (MVA_new/MVA_old) × (kV_old/kV_new)².", depth:"APPLY", resource:"NCEES Handbook — Per-Unit section" },
+        ]
+      },
+      {
+        id: "w2s2", type: "PE", label: "PE",
+        title: "Domain 3 — Overcurrent Protection (Art. 240)",
+        resource: "NEC Art. 240, Table 240.6",
+        objectives: [
+          { id:"o3", num:"3.3", text:"Know the 125% continuous load rule, the 'next size up' rule for OCPD sizing, and when you cannot go next-size-up (conductor ampacity limitation). Memorize standard OCPD sizes from Table 240.6.", depth:"APPLY", resource:"NEC Art. 240 and Table 240.6" },
+          { id:"o4", num:"3.4", text:"Article 310 Conductor Ampacity: Use Tables 310.16 and 310.15(B)(3)(a). Apply temperature correction factor AND conduit fill derating. You've done this — now do it fast.", depth:"APPLY", resource:"NEC Tables 310.16 and derating tables" },
+        ]
+      },
+      {
+        id: "w2s3", type: "PSRC", label: "PSRC",
+        title: "PSRC Report 037 — How Microprocessor Relays Work",
+        resource: "pes-psrc.org/kb/report/037.pdf  (Section 1–2 only)",
+        objectives: [
+          { id:"p1", num:"P1", text:"Understand why relay algorithms must filter out DC offset and harmonics — and why the Discrete Fourier Transform (DFT) is the dominant technique. The relay extracts only the fundamental frequency and ignores everything else.", depth:"UNDERSTAND", resource:"Report 037, Sections 2–3 only" },
+          { id:"p2", num:"P2", text:"Recognize the A-to-D pipeline: anti-aliasing filter → sample & hold → ADC → relay algorithm. Know that Nyquist rate = sample at ≥2× the highest frequency of interest.", depth:"RECOGNIZE", resource:"Report 037, Section 2" },
+        ]
+      }
+    ]
+  },
+  {
+    week: 3,
+    title: "Symmetrical Components",
+    focus: "Months 1–2: The engine of fault analysis",
+    hours: "4–5 hrs",
+    sections: [
+      {
+        id: "w3s1", type: "PE", label: "PE",
+        title: "Domain 4 — Symmetrical Components Concept",
+        resource: "NCEES Handbook; PSRC Resource Center sequence tutorial",
+        objectives: [
+          { id:"o10", num:"4.3", text:"Know that any unbalanced 3-phase system = positive + negative + zero sequence components. Positive = normal balanced rotation. Negative = reverse rotation. Zero = common-mode (in-phase). If you understand nothing else in this domain, understand this.", depth:"UNDERSTAND", resource:"NCEES Handbook — Symmetrical Components" },
+          { id:"o11", num:"4.4", text:"Know how to construct the Thevenin equivalent for each sequence network. Know the fault boundary conditions for SLG, LL, LLG, and 3-phase faults. You don't need to derive them — know the connection rules for each fault type.", depth:"UNDERSTAND", resource:"PSRC Resource Center — sequence component tutorial" },
+        ]
+      },
+      {
+        id: "w3s2", type: "PE", label: "PE",
+        title: "Domain 4 — SLG Fault Calculation",
+        resource: "NCEES Handbook; Glover & Sarma Ch. 9",
+        objectives: [
+          { id:"o12", num:"4.5", text:"Work a SLG fault from scratch in per-unit: find Z1, Z2, Z0 → compute Ia1 = Vf/(Z1+Z2+Z0) → find Ia = 3·Ia1. This is the most commonly tested fault type on the PE exam. Do at least 3 practice problems.", depth:"APPLY", resource:"NCEES Handbook; Glover & Sarma Ch. 9" },
+        ]
+      },
+      {
+        id: "w3s3", type: "PSRC", label: "PSRC",
+        title: "PSRC Report 037 — Differential Relay Restraint",
+        resource: "pes-psrc.org/kb/report/037.pdf  (Section 4)",
+        objectives: [
+          { id:"p3", num:"P3", text:"Understand how a transformer differential relay uses 2nd harmonic restraint to distinguish magnetizing inrush (has 2nd harmonic) from an internal fault (does not). Know why 5th harmonic restraint handles overexcitation.", depth:"UNDERSTAND", resource:"Report 037, Section 4" },
+          { id:"p4", num:"P4", text:"Recognize the three relay generations: electromechanical, static, and digital. Know that digital relays offer event recording, self-monitoring, and flexible logic — not just the same function in a new box.", depth:"RECOGNIZE", resource:"Report 037, Section 1" },
+        ]
+      }
+    ]
+  },
+  {
+    week: 4,
+    title: "Fault Current Analysis + T&D Basics",
+    focus: "Months 1–2: Fault analysis in T&D context",
+    hours: "4–5 hrs",
+    sections: [
+      {
+        id: "w4s1", type: "PE", label: "PE",
+        title: "Domain 8 — Fault Current & Voltage Drop",
+        resource: "NCEES Handbook",
+        objectives: [
+          { id:"o14", num:"8.1", text:"3-phase bolted fault: Ifault = Vpre-fault / Z_thevenin in per-unit, then convert to amps. Practice converting between per-unit and actual values. Do at least 3 problems.", depth:"APPLY", resource:"NCEES Handbook — Fault Current section" },
+          { id:"o15", num:"8.2", text:"Voltage drop: Vdrop = I·(R·cosθ + X·sinθ)·L. Know when to use line vs. phase quantities. Use NEC Chapter 9 Table 9 for conductor impedance values on the exam.", depth:"APPLY", resource:"NCEES Handbook; NEC Chapter 9 Table 9" },
+        ]
+      },
+      {
+        id: "w4s2", type: "PE", label: "PE",
+        title: "Domain 8 — Transformer Connections",
+        resource: "NCEES Handbook; your transformer knowledge",
+        objectives: [
+          { id:"o17", num:"8.4", text:"Know the standard delta-wye-grounded connections and which pass zero-sequence current. A delta winding blocks zero sequence; a grounded wye allows it. This bridges your substation knowledge to fault analysis — it should click fast.", depth:"UNDERSTAND", resource:"NCEES Handbook — Transformer connections" },
+        ]
+      },
+      {
+        id: "w4s3", type: "PSRC", label: "PSRC",
+        title: "PSRC Report 098 — Your Curriculum Map",
+        resource: "pes-psrc.org/kb/report/098.pdf  (Appendix A only)",
+        objectives: [
+          { id:"p5", num:"P5", text:"Read only Appendix A — the structured protection engineering curriculum. Map each topic to your current knowledge level (RECOGNIZE/UNDERSTAND/APPLY). This is your personal gap analysis for post-PE study.", depth:"RECOGNIZE", resource:"Report 098, Appendix A only" },
+          { id:"p6", num:"P6", text:"Identify your top 3 confident topics (leverage from substation work) and top 3 weakest. Write them down. These become your post-PE priority list.", depth:"RECOGNIZE", resource:"Your self-assessment" },
+        ]
+      }
+    ]
+  },
+  {
+    week: 5,
+    title: "Protection Domain — Your Strength",
+    focus: "Months 1–2: Bank easy PE points here",
+    hours: "3–4 hrs",
+    sections: [
+      {
+        id: "w5s1", type: "PE", label: "PE",
+        title: "Domain 9 — Overcurrent Coordination",
+        resource: "IEEE 242 (Buff Book) Ch. 2; manufacturer TCC curves",
+        objectives: [
+          { id:"o20", num:"9.1", text:"Read a Time-Current Characteristic (TCC) curve. Know instantaneous vs. time-delay elements. Selectivity = device closest to fault opens first. Upstream devices must have higher time dial or pickup than downstream.", depth:"APPLY", resource:"IEEE 242 Ch. 2" },
+          { id:"o21", num:"9.2", text:"Fuse-breaker coordination: Fuse total clearing time must be less than breaker minimum trip time at every fault current level. Know where coordination fails at high fault currents (the 'crossing' problem).", depth:"APPLY", resource:"IEEE 242 Ch. 2; manufacturer TCC curves" },
+        ]
+      },
+      {
+        id: "w5s2", type: "PE", label: "PE",
+        title: "Domain 9 — Protective Devices",
+        resource: "IEEE 242; NEC Art. 240",
+        objectives: [
+          { id:"o24", num:"9.5", text:"Know differences between fuses, molded-case breakers, and power circuit breakers — voltage ranges and application contexts. Know what interrupting rating means and why it must exceed available fault current.", depth:"UNDERSTAND", resource:"IEEE 242; NEC Art. 240" },
+          { id:"o25", num:"9.6", text:"Ground fault protection: Know difference between 51G/51N (ground overcurrent), 59N/64 (zero-sequence voltage), and restricted earth fault. Know which transformer configurations need which approach.", depth:"UNDERSTAND", resource:"IEEE C37.91; IEEE 242" },
+        ]
+      },
+    ]
+  },
+  {
+    week: 6,
+    title: "Protection Relays — Differential & Distance",
+    focus: "Months 1–2: High-value PE + PSRC alignment",
+    hours: "4–5 hrs",
+    sections: [
+      {
+        id: "w6s1", type: "PE", label: "PE",
+        title: "Domain 9 — Differential & Distance Relaying",
+        resource: "IEEE C37.91; IEEE C37.113",
+        objectives: [
+          { id:"o22", num:"9.3", text:"Transformer differential: percentage-differential relays compare both sides, compensate for tap ratios and winding connections, use slope characteristic for CT mismatch. 2nd harmonic restraint prevents tripping on inrush.", depth:"UNDERSTAND", resource:"IEEE C37.91" },
+          { id:"o23", num:"9.4", text:"Distance relay zones: Zone 1 = 85% underreach (instantaneous); Zone 2 = remote bus + 50% next line (time-delayed); Zone 3 = backup (time-delayed). Know WHY each zone is set as it is.", depth:"UNDERSTAND", resource:"IEEE C37.113" },
+        ]
+      },
+      {
+        id: "w6s2", type: "PSRC", label: "PSRC",
+        title: "C37.113 — Distance Protection Foundations",
+        resource: "IEEE C37.113, Sections 6–7",
+        objectives: [
+          { id:"p7", num:"P7", text:"Understand Zone 1 underreach (85%) — why 100% would risk overreaching the remote bus due to fault resistance and measurement error. This is the fundamental principle of distance protection.", depth:"UNDERSTAND", resource:"C37.113, Section 6" },
+          { id:"p8", num:"P8", text:"Understand load encroachment — heavily loaded line impedance can enter the Zone 3 mho circle, causing a false trip. Mitigation: lens-shaped or blinder characteristics.", depth:"UNDERSTAND", resource:"C37.113, Section 7" },
+        ]
+      }
+    ]
+  },
+  {
+    week: 7,
+    title: "Grounding, Surge & Measurement",
+    focus: "Months 1–2: Your strongest PE domains",
+    hours: "3–4 hrs",
+    sections: [
+      {
+        id: "w7s1", type: "PE", label: "PE",
+        title: "Domain 2 — Grounding, Lightning & Surge",
+        resource: "IEEE 80; IEEE C62.11; IEEE 998",
+        objectives: [
+          { id:"o30", num:"2.1", text:"Step and touch potential: step = voltage between two feet 1m apart; touch = hand to feet for person touching grounded structure. Both must be below IEEE 80 safe limits. Navigate IEEE 80 on the exam — know where the formulas are.", depth:"APPLY", resource:"IEEE 80-2013 (provided on exam)" },
+          { id:"o31", num:"2.2", text:"Surge arrester selection: MCOV ≥ system L-G voltage under max conditions. TOV capability determines survival during temporary overvoltages (e.g., SLG fault on ungrounded system).", depth:"APPLY", resource:"IEEE C62.11; your substation experience" },
+          { id:"o32", num:"2.3", text:"Rolling sphere method: sphere radius depends on protection level. A point is protected if the sphere cannot touch it without first touching a taller grounded object.", depth:"UNDERSTAND", resource:"IEEE 998; NFPA 780" },
+          { id:"o33", num:"2.4", text:"SPD coordination: service entrance SPD limits initial surge; panel SPDs limit what reaches branch circuits. Separation distance between SPDs affects let-through voltage.", depth:"UNDERSTAND", resource:"IEEE C62.41.2" },
+        ]
+      },
+      {
+        id: "w7s2", type: "PE", label: "PE",
+        title: "Domain 1 — Measurement & Instrumentation",
+        resource: "IEEE C57.13; IEEE 81; IEEE 43",
+        objectives: [
+          { id:"o26", num:"1.1", text:"CT accuracy class (e.g., C800): CT maintains accuracy at 800V across standard burden without exceeding 10% ratio error. Saturation occurs when core enters nonlinear region — protection CTs must not saturate during faults.", depth:"UNDERSTAND", resource:"IEEE C57.13" },
+          { id:"o28", num:"1.3", text:"Ground resistance testing — fall-of-potential method: current probe goes far, potential probe moved to find flat region. Know Wenner 4-pin for soil resistivity. Know the 62% rule for probe spacing.", depth:"UNDERSTAND", resource:"IEEE 81; your substation knowledge" },
+          { id:"o29", num:"1.4", text:"Insulation testing: PI = R10min/R1min. PI > 2 generally indicates good insulation. Recognize what Megger testing measures — useful on exam and in field.", depth:"RECOGNIZE", resource:"IEEE 43" },
+        ]
+      }
+    ]
+  },
+  {
+    week: 8,
+    title: "Power Factor Correction + Transformers",
+    focus: "Months 1–2: T&D and Devices",
+    hours: "3–4 hrs",
+    sections: [
+      {
+        id: "w8s1", type: "PE", label: "PE",
+        title: "Domain 8 — Power Factor & Power Flow",
+        resource: "NCEES Handbook",
+        objectives: [
+          { id:"o16", num:"8.3", text:"Power factor correction: Qcap = P·(tanθ1 − tanθ2). Adding capacitors reduces Q and improves PF. PF correction does NOT change real power P. Know what the capacitor bank kVAR rating formula gives you.", depth:"APPLY", resource:"NCEES Handbook" },
+          { id:"o18", num:"8.5", text:"Power flow concepts: Know what load flow solves for (voltage magnitudes and angles at each bus), what a slack bus is, and the difference between PQ and PV buses. Recognize the setup — you will NOT solve Newton-Raphson on the exam.", depth:"RECOGNIZE", resource:"NCEES Handbook — Power Flow section" },
+          { id:"o19", num:"8.6", text:"Power system stability: Know the equal-area criterion conceptually — stable if accelerating area balanced by decelerating area. Faster fault clearing = better stability. Recognize the swing equation form. Don't solve it.", depth:"RECOGNIZE", resource:"NCEES Handbook — Stability section" },
+        ]
+      },
+      {
+        id: "w8s2", type: "PE", label: "PE",
+        title: "Domain 7 — Transformers & Capacitors",
+        resource: "NCEES Handbook; IEEE C57.12.00; IEEE 18",
+        objectives: [
+          { id:"o41", num:"7.1", text:"Transformer connections and 30° phase shift in delta-wye (important for zero-sequence blocking and relay compensation). Calculate secondary voltage for standard connections given primary voltage and turns ratio.", depth:"APPLY", resource:"NCEES Handbook; IEEE C57.12.00" },
+          { id:"o42", num:"7.2", text:"Capacitor bank kVAR: Q = V²/Xc. Resonance with system inductance at fr = 1/(2π√LC). Resonance amplifies harmonic voltages — a practical concern in industrial plants.", depth:"UNDERSTAND", resource:"NCEES Handbook; IEEE 18" },
+        ]
+      },
+      {
+        id: "w8s3", type: "PSRC", label: "PSRC",
+        title: "C37.113 — Pilot Schemes & Mutual Coupling",
+        resource: "IEEE C37.113, Sections 8–9",
+        objectives: [
+          { id:"p9", num:"P9", text:"Recognize the three pilot protection schemes: POTT (permissive overreaching transfer trip), DUTT (direct underreaching transfer trip), and DCB (directional comparison blocking). Know which requires a blocking vs. permitting signal.", depth:"RECOGNIZE", resource:"C37.113, Section 9" },
+          { id:"p10", num:"P10", text:"Understand why mutual coupling on parallel lines causes errors in zero-sequence impedance measurement, and what compensation is used. This is a common source of relay misoperation in the field.", depth:"UNDERSTAND", resource:"C37.113, Section 8" },
+        ]
+      }
+    ]
+  },
+  {
+    week: 9,
+    title: "Electrical Safety Deep Dive",
+    focus: "Month 2–3: NEC hazardous locations + arc flash",
+    hours: "4–5 hrs",
+    sections: [
+      {
+        id: "w9s1", type: "PE", label: "PE",
+        title: "Domain 3 — Hazardous Locations & Motor Circuits",
+        resource: "NEC Articles 430, 500–516; NFPA 497, 499",
+        objectives: [
+          { id:"o5", num:"3.5", text:"Article 430 Motors: Motor FLA from Table 430.248/250. Branch circuit conductors = 125% of FLA. Max inverse-time breaker = 250% of FLA. These are reliably tested on the PE exam.", depth:"APPLY", resource:"NEC Art. 430, Tables 430.248/250/52" },
+          { id:"o6", num:"3.6", text:"Hazardous Locations — know the Class/Division taxonomy: Class I=gas, II=dust, III=fibers; Div 1=normally present, Div 2=abnormal. Learn the taxonomy, not the full table detail.", depth:"UNDERSTAND", resource:"NEC Articles 500–505; NFPA 497, 499" },
+          { id:"o7", num:"3.7", text:"NFPA 70E Arc Flash: 4 PPE categories and cal/cm² thresholds. Arc Flash Boundary, Limited Approach, Restricted Approach definitions. Incident energy depends on fault current, arcing time, and working distance.", depth:"UNDERSTAND", resource:"NFPA 70E-2021 Tables 130.5(G) and 130.7(C)(15)" },
+        ]
+      },
+      {
+        id: "w9s2", type: "PSRC", label: "PSRC",
+        title: "C37.91 — Transformer Protection",
+        resource: "IEEE C37.91, Sections 4–6",
+        objectives: [
+          { id:"p11", num:"P11", text:"Percentage differential characteristic: operating current vs. restraint current. Why slope increases at high through-fault currents (CT saturation zone). Know what setting slope and pickup involves.", depth:"UNDERSTAND", resource:"C37.91, Section 6" },
+          { id:"p12", num:"P12", text:"Five main transformer protection functions and IEEE device numbers: 87T (differential), 51 (overcurrent), 50/51, 63 (sudden pressure), 49 (thermal). Know what each detects.", depth:"UNDERSTAND", resource:"C37.91, Section 4" },
+        ]
+      }
+    ]
+  },
+  {
+    week: 10,
+    title: "Rotating Machines + Power Electronics",
+    focus: "Month 3: Triage — efficient coverage",
+    hours: "3–4 hrs",
+    sections: [
+      {
+        id: "w10s1", type: "PE", label: "PE",
+        title: "Domain 6 — Rotating Machines",
+        resource: "NCEES Handbook; NEC Table 430.7(B)",
+        objectives: [
+          { id:"o38", num:"6.1", text:"Induction vs. synchronous machines: induction runs below Ns (slip s=(Ns-Nr)/Ns), synchronous runs at Ns. Know efficiency = Pout/Pin.", depth:"UNDERSTAND", resource:"NCEES Handbook — Machines section" },
+          { id:"o39", num:"6.2", text:"Motor starting: LRC ≈ 6x FLA for NEMA Design B. Code Letter (Table 430.7(B)) sets kVA/HP during starting. Know WHY reduced-voltage starting (autotransformer, soft starter, VFD) is used for large motors.", depth:"UNDERSTAND", resource:"NCEES Handbook; NEC Table 430.7(B)" },
+          { id:"o40", num:"6.3", text:"Transformer nameplate: read kVA, voltage, impedance (%), tap values. Per-unit impedance on transformer base is directly usable in system fault calculations. Calculate short-circuit current using transformer impedance.", depth:"APPLY", resource:"NCEES Handbook; NEC Art. 450" },
+        ]
+      },
+      {
+        id: "w10s2", type: "PE", label: "PE",
+        title: "Domain 5 — Power Electronics (Triage)",
+        resource: "NCEES Handbook; IEEE PES TR 68",
+        objectives: [
+          { id:"o34", num:"5.1", text:"Rectifier output: 1-phase full-wave Vdc ≈ 0.636×Vpeak; 3-phase Vdc ≈ 1.35×VLL. These numbers appear on the exam — know them.", depth:"APPLY", resource:"NCEES Handbook — Power Electronics section" },
+          { id:"o35", num:"5.2", text:"VFD basics: controls motor speed by varying frequency; V/Hz ratio constant to maintain flux; generates harmonics. Recognize applications (pumps, fans, compressors).", depth:"RECOGNIZE", resource:"NCEES Handbook" },
+          { id:"o36", num:"5.3", text:"IBR fault current: solar/wind/BESS contribute ~1.0–1.2 pu, not 5–10x like a synchronous machine. This affects relay coordination — a growing exam topic.", depth:"RECOGNIZE", resource:"IEEE PES TR 68 (free on PES Resource Center)" },
+          { id:"o37", num:"5.4", text:"Relay logic / Boolean: NO contact = AND logic; parallel contacts = OR logic. Know how to read a simple trip/close logic diagram.", depth:"UNDERSTAND", resource:"NCEES Handbook" },
+        ]
+      },
+      {
+        id: "w10s3", type: "PSRC", label: "PSRC",
+        title: "C37.102 — Generator Protection Concepts",
+        resource: "IEEE C37.102; PSRC Report 026",
+        objectives: [
+          { id:"p13", num:"P13", text:"Know the key generator protection functions: 40 (loss of field), 46 (negative sequence), 51V (voltage-controlled OC), 59 (overvoltage), 81 (frequency), 87G (differential). Know WHY each condition is dangerous.", depth:"UNDERSTAND", resource:"C37.102; PSRC Report 026" },
+          { id:"p14", num:"P14", text:"Loss of field (40): when excitation is lost, generator operates as induction generator, absorbs reactive power. Dangerous to machine and system stability.", depth:"UNDERSTAND", resource:"C37.102, Section 6.5" },
+        ]
+      }
+    ]
+  },
+  {
+    week: 11,
+    title: "DER + Measurement + Full Review",
+    focus: "Month 3: Remaining topics + practice problems",
+    hours: "4–5 hrs",
+    sections: [
+      {
+        id: "w11s1", type: "PE", label: "PE",
+        title: "Domain 7 — DER & Energy Storage",
+        resource: "IEEE 1547-2018 (provided on exam)",
+        objectives: [
+          { id:"o43", num:"7.3", text:"IEEE 1547 governs DER interconnection. Inverter-based PV disconnects during faults (anti-islanding). Ride-through requirements have changed in recent editions. Recognize the concepts; don't memorize table values.", depth:"RECOGNIZE", resource:"IEEE 1547-2018 — key sections overview" },
+        ]
+      },
+      {
+        id: "w11s2", type: "PE", label: "PE",
+        title: "Domain 1 — CT / VT (complete remaining)",
+        resource: "IEEE C57.13",
+        objectives: [
+          { id:"o27", num:"1.2", text:"PT (VT) types: wound VTs vs. capacitive voltage transformers (CVTs). VTs require primary fusing. CVTs used at high-voltage transmission. Know the distinction.", depth:"RECOGNIZE", resource:"IEEE C57.13" },
+        ]
+      },
+      {
+        id: "w11s3", type: "PE", label: "PE",
+        title: "Domains 8 — Complete remaining T&D",
+        resource: "NCEES Handbook",
+        objectives: [
+          { id:"o17b", num:"8.4b", text:"Voltage regulation and support: Know what a voltage regulator does (±10% range, 32 steps). Know where capacitor banks are placed on a feeder to reduce losses and support voltage profile.", depth:"UNDERSTAND", resource:"NCEES Handbook; your T&D field knowledge" },
+        ]
+      },
+      {
+        id: "w11s4", type: "PSRC", label: "PSRC",
+        title: "C37.102 — Negative Sequence & PSRC TR 31",
+        resource: "C37.102; PES Resource Center TR 31",
+        objectives: [
+          { id:"p15", num:"P15", text:"Negative sequence (46) protection: unbalanced currents create double-frequency currents in rotor, causing heating. Know the I²t characteristic. Negative sequence is particularly damaging to turbine generators.", depth:"UNDERSTAND", resource:"C37.102, Section 6.3" },
+          { id:"p16", num:"P16", text:"Recognize differential compensation challenges — adjusting CT ratios and vector group compensation so relay sees zero current under normal load through a multi-winding transformer.", depth:"RECOGNIZE", resource:"C37.91, Section 5" },
+          { id:"p19", num:"P19", text:"TR 31 — Directional ground overcurrent: Why direction matters (fault current flows from both ends). Difference between zero-sequence and negative-sequence directional elements. Negative-sequence direction is more reliable in some applications.", depth:"UNDERSTAND", resource:"PES Resource Center — TR 31" },
+        ]
+      }
+    ]
+  },
+  {
+    week: 12,
+    title: "Final Sprint — Practice Exam Only",
+    focus: "No new material. Drill and review only.",
+    hours: "5+ hrs",
+    sections: [
+      {
+        id: "w12s1", type: "PE", label: "PE",
+        title: "NCEES Practice Exam — Full Timed Run",
+        resource: "MyNCEES portal — practice exam",
+        objectives: [
+          { id:"o_pe1", num:"★1", text:"Take the full NCEES practice exam under timed conditions (9 hours with one break). Use only the Handbook and provided standards — no other references. This is the most important study activity of the 12 weeks.", depth:"APPLY", resource:"MyNCEES — practice exam portal" },
+          { id:"o_pe2", num:"★2", text:"Score and diagnose: for every wrong answer, identify whether you didn't know the concept (knowledge gap) or couldn't navigate the reference fast enough (navigation gap). These require different fixes.", depth:"APPLY", resource:"Your answer sheet + diagnostic analysis" },
+        ]
+      },
+      {
+        id: "w12s2", type: "PE", label: "PE",
+        title: "Targeted Review — Your Weakest Areas",
+        resource: "Return to weakest domain sections",
+        objectives: [
+          { id:"o_pe3", num:"★3", text:"Identify your 3 lowest-scoring domain areas from the practice exam. Spend at least 1 hour per domain on targeted review: re-read the objectives, work 3–5 additional problems in each area.", depth:"APPLY", resource:"NCEES Handbook + your weak domain materials" },
+          { id:"o_pe4", num:"★4", text:"Standards navigation drill: open each exam standard (NEC, 70E, NESC, IEEE 80) and practice navigating to key tables. Timed: can you find NEC Table 310.16 in under 30 seconds? Table 240.6? IEEE 80 step potential formula?", depth:"APPLY", resource:"All exam standards as PDFs" },
+        ]
+      },
+      {
+        id: "w12s3", type: "PSRC", label: "PSRC",
+        title: "PSRC Staying Current — Ongoing Habits",
+        resource: "pacw.org; pes-psrc.org/meetings",
+        objectives: [
+          { id:"p21", num:"P21", text:"PAC World Magazine: Read one case study of a relay misoperation (pacw.org — free). Focus on what failed and why. One article per week is the long-term habit to build.", depth:"RECOGNIZE", resource:"pacw.org — free online" },
+          { id:"p22", num:"P22", text:"PSRC Meeting Agendas: Browse the most recent posted agenda at pes-psrc.org. Pick one working group whose topic interests you. Read their one-page scope statement.", depth:"RECOGNIZE", resource:"pes-psrc.org/meetings" },
+          { id:"p23", num:"P23", text:"IEEE Transactions on Power Delivery — find 2 open-access papers on protection topics. Read abstract + conclusion only. Goal: vocabulary and awareness, not mastery.", depth:"RECOGNIZE", resource:"ieeexplore.ieee.org — filter Open Access + Protection" },
+          { id:"p24", num:"P24", text:"Plan your PSRC committee attendance: identify the next meeting date (typically May/September), email one WG chair whose topic aligns with your substation background. Introduce yourself before the meeting.", depth:"RECOGNIZE", resource:"pes-psrc.org/meetings; WG chairs listed on subcommittee pages" },
+        ]
+      }
+    ]
+  }
+];
+
+// ── Domains for stats ──
+const DOMAINS = [
+  { name: "Domain 3 — Electrical Safety", ids: ["o1","o2","o3","o4","o5","o6","o7"], color: "var(--pe)" },
+  { name: "Domain 4 — Circuit Analysis", ids: ["o8","o9","o10","o11","o12","o13"], color: "var(--pe)" },
+  { name: "Domain 8 — T&D Analysis", ids: ["o14","o15","o16","o17","o17b","o18","o19"], color: "var(--pe)" },
+  { name: "Domain 9 — Protection", ids: ["o20","o21","o22","o23","o24","o25"], color: "var(--green)" },
+  { name: "Domain 2 — Grounding/Surge", ids: ["o30","o31","o32","o33"], color: "var(--green)" },
+  { name: "Domain 1 — Measurement", ids: ["o26","o27","o28","o29"], color: "#58a6ff" },
+  { name: "Domain 7 — Devices", ids: ["o41","o42","o43"], color: "#58a6ff" },
+  { name: "Domain 5 — Power Electronics", ids: ["o34","o35","o36","o37"], color: "var(--psrc)" },
+  { name: "Domain 6 — Rotating Machines", ids: ["o38","o39","o40"], color: "var(--psrc)" },
+  { name: "PSRC Stage 1 — Foundations", ids: ["p1","p2","p3","p4","p5","p6"], color: "var(--psrc)" },
+  { name: "PSRC Stage 2 — Standards", ids: ["p7","p8","p9","p10","p11","p12","p13","p14","p15","p16"], color: "var(--psrc)" },
+  { name: "PSRC Stage 3–4 — Current", ids: ["p19","p21","p22","p23","p24"], color: "var(--psrc)" },
+];
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+
+const STORAGE_KEY = "pe_study_v2";
+let currentWeek = 0; // 0-indexed
+let done = {};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      done = parsed.done || {};
+      currentWeek = Math.min(parsed.week || 0, WEEKS.length - 1);
+    }
+  } catch(e) { done = {}; currentWeek = 0; }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ done, week: currentWeek }));
+  } catch(e) {}
+}
+
+function toggle(id) {
+  done[id] = !done[id];
+  if (!done[id]) delete done[id];
+  saveState();
+  updateAll();
+  if (done[id] !== false) showToast("✓ Objective complete");
+}
+
+// ═══════════════════════════════════════════════════
+// COUNTS
+// ═══════════════════════════════════════════════════
+
+function allObjectives() {
+  const all = [];
+  WEEKS.forEach(w => w.sections.forEach(s => s.objectives.forEach(o => all.push(o))));
+  return all;
+}
+
+function peObjectives() { return allObjectives().filter(o => !o.id.startsWith("p")); }
+function psrcObjectives() { return allObjectives().filter(o => o.id.startsWith("p")); }
+
+function countDone(objs) { return objs.filter(o => done[o.id]).length; }
+
+function weekObjectives(weekIdx) {
+  const all = [];
+  WEEKS[weekIdx].sections.forEach(s => s.objectives.forEach(o => all.push(o)));
+  return all;
+}
+
+function weekDone(weekIdx) {
+  const objs = weekObjectives(weekIdx);
+  return objs.filter(o => done[o.id]).length;
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════
+
+function updateAll() {
+  renderWeek();
+  renderDots();
+  renderGlobalProgress();
+  renderStats();
+}
+
+function renderGlobalProgress() {
+  const pe = peObjectives();
+  const psrc = psrcObjectives();
+  const peDone = countDone(pe);
+  const psrcDone = countDone(psrc);
+
+  document.getElementById("gp-pe-nums").innerHTML = `${peDone} <span>/ ${pe.length}</span>`;
+  document.getElementById("gp-psrc-nums").innerHTML = `${psrcDone} <span>/ ${psrc.length}</span>`;
+  document.getElementById("gp-pe-bar").style.width = `${Math.round(peDone/pe.length*100)}%`;
+  document.getElementById("gp-psrc-bar").style.width = `${Math.round(psrcDone/psrc.length*100)}%`;
+}
+
+function renderDots() {
+  const el = document.getElementById("week-dots");
+  el.innerHTML = "";
+  WEEKS.forEach((w, i) => {
+    const total = weekObjectives(i).length;
+    const d = weekDone(i);
+    const dot = document.createElement("div");
+    dot.className = "week-dot";
+    if (i === currentWeek) dot.classList.add("current");
+    else if (d === total && total > 0) dot.classList.add("done");
+    else if (d > 0) dot.classList.add("partial");
+    dot.title = `Week ${i+1}`;
+    dot.onclick = () => { currentWeek = i; updateAll(); };
+    el.appendChild(dot);
+  });
+}
+
+function renderWeek() {
+  const w = WEEKS[currentWeek];
+  const objs = weekObjectives(currentWeek);
+  const d = countDone(objs);
+
+  document.getElementById("wk-num").textContent = `Week ${currentWeek+1} of ${WEEKS.length}`;
+  document.getElementById("wk-title").textContent = w.title;
+  document.getElementById("wk-dates").textContent = `${w.focus}  ·  ${w.hours}`;
+
+  document.getElementById("week-prog-fill").style.width = objs.length ? `${Math.round(d/objs.length*100)}%` : "0%";
+  document.getElementById("week-prog-label").textContent = `${d} / ${objs.length} done`;
+
+  document.getElementById("btn-prev").disabled = currentWeek === 0;
+  document.getElementById("btn-next").disabled = currentWeek === WEEKS.length - 1;
+
+  // Next up
+  const nextObj = objs.find(o => !done[o.id]);
+  const nextBox = document.getElementById("next-up-box");
+  if (nextObj) {
+    document.getElementById("next-up-text").textContent = nextObj.text.split(".")[0] + ".";
+    document.getElementById("next-up-meta").textContent = `→ ${nextObj.resource}`;
+    nextBox.style.display = "block";
+  } else if (objs.length > 0) {
+    document.getElementById("next-up-text").textContent = "All objectives complete for this week! 🎉";
+    document.getElementById("next-up-meta").textContent = "Advance to the next week →";
+    nextBox.style.display = "block";
+  } else {
+    nextBox.style.display = "none";
+  }
+
+  // Sections
+  const container = document.getElementById("sections-container");
+  container.innerHTML = "";
+  w.sections.forEach((sec, si) => {
+    const secDone = sec.objectives.filter(o => done[o.id]).length;
+    const card = document.createElement("div");
+    card.className = "section-card" + (si === 0 ? " open" : "");
+
+    const badgeClass = sec.type === "PE" ? "badge-pe" : "badge-psrc";
+
+    card.innerHTML = `
+      <div class="section-header" onclick="toggleSection(this.parentElement)">
+        <span class="section-badge ${badgeClass}">${sec.label}</span>
+        <span class="section-title">${sec.title}</span>
+        <span class="section-count">${secDone}/${sec.objectives.length}</span>
+        <span class="section-chevron">›</span>
+      </div>
+      <div class="section-body">
+        <div class="resource-banner">
+          <span class="resource-icon">📄</span>
+          <div>
+            <div class="resource-label">Primary Resource</div>
+            <div class="resource-name">${sec.resource}</div>
+          </div>
+        </div>
+        <div class="obj-list" id="objlist-${sec.id}"></div>
+      </div>
+    `;
+    container.appendChild(card);
+
+    const listEl = card.querySelector(`#objlist-${sec.id}`);
+    sec.objectives.forEach(obj => {
+      const isDone = !!done[obj.id];
+      const item = document.createElement("div");
+      item.className = "obj-item" + (isDone ? " done" : "");
+      item.onclick = () => toggle(obj.id);
+      item.innerHTML = `
+        <div class="obj-check">
+          <span class="obj-check-inner">✓</span>
+        </div>
+        <div class="obj-content">
+          <div class="obj-num">Objective ${obj.num}</div>
+          <div class="obj-text">${obj.text}</div>
+          <span class="obj-depth depth-${obj.depth}">${obj.depth}</span>
+          <div class="obj-resource">${obj.resource}</div>
+        </div>
+      `;
+      listEl.appendChild(item);
+    });
+  });
+}
+
+function toggleSection(card) {
+  card.classList.toggle("open");
+}
+
+function renderStats() {
+  const all = allObjectives();
+  const totalDone = countDone(all);
+  const totalPct = Math.round(totalDone / all.length * 100);
+  let weeksDone = 0;
+  WEEKS.forEach((w, i) => {
+    const objs = weekObjectives(i);
+    if (objs.length > 0 && weekDone(i) === objs.length) weeksDone++;
+  });
+
+  document.getElementById("s-total").textContent = totalDone;
+  document.getElementById("s-pct").textContent = totalPct + "%";
+  document.getElementById("s-weeks").textContent = weeksDone;
+  document.getElementById("s-streak").textContent = `Week ${currentWeek+1}`;
+
+  const bars = document.getElementById("domain-bars");
+  bars.innerHTML = "";
+  DOMAINS.forEach(dom => {
+    const total = dom.ids.length;
+    const d = dom.ids.filter(id => done[id]).length;
+    const pct = Math.round(d / total * 100);
+    bars.innerHTML += `
+      <div class="domain-row">
+        <div class="domain-name">${dom.name}</div>
+        <div class="domain-bar"><div class="domain-bar-fill" style="width:${pct}%;background:${dom.color}"></div></div>
+        <div class="domain-pct">${pct}%</div>
+      </div>
+    `;
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════
+
+function changeWeek(dir) {
+  currentWeek = Math.max(0, Math.min(WEEKS.length - 1, currentWeek + dir));
+  saveState();
+  updateAll();
+  window.scrollTo(0, 0);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(`view-${tab}`).classList.add("active");
+  document.getElementById(`tab-${tab}`).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function confirmReset() {
+  if (confirm("Reset all progress? This cannot be undone.")) {
+    done = {};
+    saveState();
+    updateAll();
+    showToast("Progress reset");
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+
+loadState();
+updateAll();
+</script>
+</body>
+</html>
